@@ -1,0 +1,2512 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231657d1'/%3E%3Ctext x='32' y='42' font-size='28' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3EIB%3C/text%3E%3C/svg%3E" />
+    <title>Image Resizer — Presets, Crop → Resize &amp; Custom Resize</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f3f5fb;
+        --card: #ffffff;
+        --ink: #0f172a;
+        --muted: #64748b;
+        --line: #e2e8f0;
+        --primary: #2563eb;
+        --primary-dark: #1d4ed8;
+        --primary-soft: #eff6ff;
+        --accent: #4f46e5;
+        --good: #15803d;
+        --good-bg: #dcfce7;
+        --bad: #dc2626;
+        --bad-bg: #fef2f2;
+        --warn: #b45309;
+        --warn-bg: #fef3c7;
+        --radius-lg: 22px;
+        --radius-md: 14px;
+        --radius-sm: 10px;
+        --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -12px rgba(15, 23, 42, 0.08);
+        --shadow-btn: 0 4px 14px -3px rgba(37, 99, 235, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        background-color: var(--bg);
+        background-image:
+          radial-gradient(ellipse 60% 45% at 10% -5%, rgba(59, 130, 246, 0.14), transparent),
+          radial-gradient(ellipse 50% 40% at 95% 0%, rgba(99, 102, 241, 0.12), transparent),
+          radial-gradient(ellipse 50% 40% at 50% 105%, rgba(14, 165, 233, 0.08), transparent);
+        background-attachment: fixed;
+      }
+
+      .app {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 48px 24px 56px;
+      }
+
+      .app > * {
+        animation: rise-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .app > *:nth-child(2) { animation-delay: 0.05s; }
+      .app > *:nth-child(3) { animation-delay: 0.1s; }
+      .app > *:nth-child(4) { animation-delay: 0.15s; }
+      .app > *:nth-child(5) { animation-delay: 0.2s; }
+
+      @keyframes rise-in {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .app-header {
+        text-align: center;
+        margin-bottom: 36px;
+      }
+
+      .app-header::before {
+        content: "";
+        display: block;
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 18px;
+        border-radius: 18px;
+        background-color: var(--primary);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: center;
+        box-shadow: 0 12px 28px -8px rgba(37, 99, 235, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      }
+
+      .app-header h1 {
+        margin: 0 0 10px;
+        font-size: clamp(28px, 4.5vw, 40px);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+        background: linear-gradient(135deg, #0f172a 20%, #1e40af 85%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .app-header p {
+        margin: 0 auto;
+        max-width: 520px;
+        color: var(--muted);
+        font-size: 16px;
+      }
+
+      .app-header p::after {
+        content: attr(data-badge-text);
+        display: block;
+        width: fit-content;
+        margin: 12px auto 0;
+        padding: 3px 12px;
+        border-radius: 999px;
+        background: rgba(220, 252, 231, 0.85);
+        color: #166534;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid rgba(22, 101, 52, 0.15);
+      }
+
+      .mode-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin: 0 auto 24px;
+      }
+
+      .mode-tab {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 7px;
+        min-width: 0;
+        min-height: 136px;
+        padding: 18px;
+        border: 2px solid var(--line);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.96);
+        color: var(--ink);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        box-shadow: var(--shadow-card);
+        transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+      }
+
+      .mode-tab:hover:not(.active) {
+        border-color: #93c5fd;
+        background: #ffffff;
+        transform: translateY(-1px);
+      }
+
+      .mode-tab.active {
+        border-color: var(--primary);
+        background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12), var(--shadow-card);
+      }
+
+      .mode-tab.active::after {
+        content: attr(data-active-label);
+        position: absolute;
+        top: 16px;
+        right: 14px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+
+      .mode-tab-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-right: 62px;
+      }
+
+      .mode-tab-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: #eff6ff;
+        color: var(--primary-dark);
+        font-size: 15px;
+        font-weight: 800;
+        flex: none;
+      }
+
+      .mode-tab.active .mode-tab-icon {
+        background: var(--primary);
+        color: #fff;
+      }
+
+      .mode-tab-title {
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        color: #0f172a;
+        line-height: 1.2;
+      }
+
+      .mode-tab-desc {
+        font-size: 13px;
+        line-height: 1.45;
+        color: #475569;
+      }
+
+      .mode-tab-when {
+        margin-top: auto;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--primary-dark);
+        line-height: 1.35;
+      }
+
+      .mode-tab:focus-visible {
+        outline: 3px solid rgba(37, 99, 235, 0.3);
+        outline-offset: 2px;
+      }
+
+      .mode-banner {
+        margin-bottom: 22px;
+        padding: 18px 22px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+        border: 1px solid #dbeafe;
+      }
+
+      .mode-banner-title {
+        margin: 0 0 5px;
+        font-size: 18px;
+        font-weight: 800;
+        color: #1e3a8a;
+        letter-spacing: -0.01em;
+      }
+
+      .mode-banner p {
+        margin: 0;
+        font-size: 14px;
+        color: #334155;
+        line-height: 1.5;
+      }
+
+      .flow-steps {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 24px;
+        margin: 13px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .flow-steps li {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: #ffffff;
+        border: 1px solid #dbeafe;
+        color: #1e40af;
+        font-size: 12.5px;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+
+      .flow-steps li + li::before {
+        content: "→";
+        position: absolute;
+        left: -18px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #3b82f6;
+        font-size: 12px;
+      }
+
+      .mode-panel:not([hidden]) {
+        animation: rise-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .field-group {
+        margin-bottom: 18px;
+      }
+
+      .field-label {
+        display: block;
+        font-weight: 600;
+        font-size: 14.5px;
+        color: #1e293b;
+        margin-bottom: 8px;
+      }
+
+      .field-label-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .field-label-row .field-label {
+        margin-bottom: 0;
+      }
+
+      .field-optional {
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+
+      .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .chip {
+        padding: 7px 15px;
+        border-radius: 999px;
+        border: 1.5px solid #dbe2ec;
+        background: #ffffff;
+        color: #334155;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .chip:hover {
+        border-color: var(--primary);
+        color: var(--primary-dark);
+        background: #eff6ff;
+      }
+
+      .chip.active {
+        background: #eff6ff;
+        border-color: var(--primary);
+        color: var(--primary-dark);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      }
+
+      .dimension-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .checkbox-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: #f8fafc;
+        border: 1px solid var(--line);
+        cursor: pointer;
+        margin: 2px 0 12px;
+        transition: border-color 0.18s ease, background 0.18s ease;
+      }
+
+      .checkbox-row:hover {
+        border-color: #c7d2fe;
+        background: #f5f8ff;
+      }
+
+      .checkbox-row input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        margin: 1px 0 0;
+        flex: none;
+        accent-color: var(--primary);
+        cursor: pointer;
+      }
+
+      .checkbox-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .checkbox-copy strong {
+        font-size: 14.5px;
+        color: #1e293b;
+      }
+
+      .checkbox-copy small {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .notice-warn {
+        margin: 12px 0 0;
+        padding: 11px 14px;
+        border-radius: 11px;
+        background: var(--warn-bg);
+        color: #92400e;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+        border-left: 4px solid #f59e0b;
+        font-weight: 600;
+        font-size: 13.5px;
+      }
+
+      .custom-list-section {
+        margin-top: 22px;
+      }
+
+      .custom-list-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .custom-count {
+        margin: 0;
+        font-weight: 700;
+        font-size: 14.5px;
+        color: #1e293b;
+      }
+
+      .custom-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+        gap: 16px;
+      }
+
+      .custom-item {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px;
+        background: #f8fafc;
+        min-width: 0;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .custom-item-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .custom-item-name {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+        color: #1e293b;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+      }
+
+      .custom-thumb-wrap {
+        height: 160px;
+        border-radius: 11px;
+        background-color: #ffffff;
+        background-image:
+          linear-gradient(45deg, #f1f5f9 25%, transparent 25%),
+          linear-gradient(-45deg, #f1f5f9 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, #f1f5f9 75%),
+          linear-gradient(-45deg, transparent 75%, #f1f5f9 75%);
+        background-size: 16px 16px;
+        background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+        border: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 8px;
+      }
+
+      .custom-thumb {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 6px;
+      }
+
+      .custom-meta {
+        margin-top: 10px;
+        text-align: center;
+      }
+
+      .custom-meta-line {
+        margin: 2px 0;
+        font-size: 13px;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+      }
+
+      .custom-meta-out {
+        margin: 5px 0 2px;
+        font-weight: 700;
+        font-size: 15px;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+
+      .custom-meta-sub {
+        margin: 2px 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .custom-item-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: auto;
+        padding-top: 12px;
+      }
+
+      .custom-item-actions .btn {
+        flex: 1 1 auto;
+      }
+
+      .step {
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        margin-bottom: 22px;
+        box-shadow: var(--shadow-card);
+      }
+
+      .step h2 {
+        margin: 0 0 20px;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #1e293b;
+      }
+
+      .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+        background: linear-gradient(135deg, #3b82f6, #4f46e5);
+        color: #fff;
+        font-size: 15px;
+        font-weight: 700;
+        flex: none;
+        box-shadow: 0 4px 12px -3px rgba(59, 130, 246, 0.45);
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .name-input {
+        width: 100%;
+        height: 56px;
+        padding: 0 18px;
+        font-size: 17px;
+        font-weight: 500;
+        font-family: inherit;
+        border: 1.5px solid var(--line);
+        border-radius: var(--radius-md);
+        background: #f8fafc;
+        color: var(--ink);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      }
+
+      .name-input::placeholder {
+        color: #94a3b8;
+        font-weight: 400;
+      }
+
+      .name-input:hover {
+        border-color: #cbd5e1;
+      }
+
+      .name-input:focus {
+        outline: none;
+        background: #ffffff;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.13);
+      }
+
+      .hint {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 13.5px;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+      }
+
+      .card {
+        position: relative;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 22px;
+        background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+        min-width: 0;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .card:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+      }
+
+      .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .card-head h3 {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: #1e293b;
+      }
+
+      .spec {
+        display: inline-block;
+        margin: 6px 0 16px;
+        padding: 4px 10px;
+        border-radius: 8px;
+        background: #eef2ff;
+        color: #4338ca;
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+      }
+
+      .badge::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+        flex: none;
+      }
+
+      .badge-neutral {
+        background: #f1f5f9;
+        color: #64748b;
+        border: 1px solid #e2e8f0;
+      }
+
+      .badge-good {
+        background: var(--good-bg);
+        color: var(--good);
+        border: 1px solid rgba(21, 128, 61, 0.18);
+      }
+
+      .badge-bad {
+        background: var(--bad-bg);
+        color: var(--bad);
+        border: 1px solid rgba(220, 38, 38, 0.18);
+      }
+
+      .badge-warn {
+        background: var(--warn-bg);
+        color: var(--warn);
+        border: 1px solid rgba(180, 83, 9, 0.18);
+      }
+
+      .dropzone {
+        position: relative;
+        border: 2px dashed #c7d2fe;
+        border-radius: 16px;
+        background: linear-gradient(180deg, #f5f8ff 0%, #ffffff 100%);
+        padding: 30px 20px 24px;
+        text-align: center;
+        cursor: pointer;
+        outline: none;
+        transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .dropzone::before {
+        content: "";
+        display: block;
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 14px;
+        border-radius: 14px;
+        background-color: #e0e7ff;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='17 8 12 3 7 8'/%3E%3Cline x1='12' y1='3' x2='12' y2='15'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: center;
+        transition: transform 0.2s ease, background-color 0.2s ease;
+      }
+
+      .dropzone:hover,
+      .dropzone.drag-over,
+      .dropzone:focus-visible {
+        border-color: var(--primary);
+        background: #eff6ff;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+      }
+
+      .dropzone:hover::before,
+      .dropzone.drag-over::before,
+      .dropzone:focus-visible::before {
+        transform: translateY(-3px) scale(1.05);
+        background-color: #dbeafe;
+      }
+
+      .dropzone.drag-over {
+        transform: scale(1.01);
+      }
+
+      .drop-title {
+        margin: 0 0 14px;
+        font-weight: 700;
+        font-size: 16px;
+        color: #1e293b;
+      }
+
+      .drop-sub {
+        margin: 12px 0 0;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        padding: 10px 20px;
+        border-radius: 12px;
+        border: 1.5px solid transparent;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.005em;
+        cursor: pointer;
+        text-align: center;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease, color 0.18s ease;
+      }
+
+      .btn:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22);
+      }
+
+      .btn:disabled {
+        opacity: 0.48;
+        cursor: not-allowed;
+        transform: none !important;
+        box-shadow: none;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 55%, #4f46e5 100%);
+        color: #fff;
+        border-color: transparent;
+        box-shadow: var(--shadow-btn);
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 55%, #4338ca 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px -5px rgba(37, 99, 235, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      }
+
+      .btn-primary:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      .btn-secondary {
+        background: #ffffff;
+        color: #1e293b;
+        border-color: #dbe2ec;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background: #f8fafc;
+        border-color: #b6c4d8;
+        color: var(--primary-dark);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.12);
+      }
+
+      .btn-secondary:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      .btn-large {
+        min-height: 58px;
+        font-size: 17px;
+        font-weight: 700;
+        padding: 14px 32px;
+        width: 100%;
+        border-radius: 14px;
+      }
+
+      .btn-small {
+        min-height: 40px;
+        padding: 8px 13px;
+        font-size: 13.5px;
+        border-radius: 10px;
+      }
+
+      .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .button-row .btn {
+        flex: 1 1 160px;
+      }
+
+      .crop-panel,
+      .result-panel {
+        margin-top: 4px;
+      }
+
+      .crop-stage {
+        position: relative;
+        width: 100%;
+        height: 320px;
+        background-color: #0f172a;
+        background-image:
+          linear-gradient(45deg, rgba(255, 255, 255, 0.03) 25%, transparent 25%),
+          linear-gradient(-45deg, rgba(255, 255, 255, 0.03) 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.03) 75%),
+          linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.03) 75%);
+        background-size: 20px 20px;
+        background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid #1e293b;
+      }
+
+      .crop-stage img {
+        display: block;
+        max-width: 100%;
+      }
+
+      .crop-stage .cropper-container {
+        font-size: 0;
+      }
+
+      .crop-stage .cropper-view-box {
+        outline: 2px solid #60a5fa;
+        box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.4);
+      }
+
+      .crop-stage .cropper-point {
+        background-color: #60a5fa;
+        width: 8px;
+        height: 8px;
+        opacity: 1;
+      }
+
+      .crop-stage .cropper-line {
+        background-color: #60a5fa;
+      }
+
+      .crop-controls {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .error {
+        margin: 12px 0 0;
+        padding: 11px 14px;
+        border-radius: 11px;
+        background: var(--bad-bg);
+        color: var(--bad);
+        border: 1px solid rgba(220, 38, 38, 0.18);
+        border-left: 4px solid var(--bad);
+        font-weight: 600;
+        font-size: 13.5px;
+      }
+
+      .result-preview {
+        display: block;
+        margin: 8px auto 4px;
+        max-width: 100%;
+        max-height: 200px;
+        object-fit: contain;
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px;
+        box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.12);
+      }
+
+      .result-meta {
+        margin-top: 12px;
+        text-align: center;
+      }
+
+      .result-line {
+        margin: 3px 0;
+        font-size: 14px;
+        color: #475569;
+      }
+
+      .result-line:first-child {
+        font-weight: 700;
+        font-size: 16px;
+        color: var(--ink);
+      }
+
+      [data-role="filename"] {
+        display: inline-block;
+        margin-top: 6px;
+        padding: 3px 10px;
+        border-radius: 7px;
+        background: #f1f5f9;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12.5px;
+        color: #334155;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+
+      .result-panel .card-result-actions {
+        justify-content: center;
+        margin-top: 14px;
+      }
+
+      .result-panel .card-result-actions .btn {
+        flex: 1 1 130px;
+        min-width: 0;
+      }
+
+      .process-step .primary-action-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .process-step .primary-action-wrap .btn {
+        max-width: 520px;
+      }
+
+      .process-step .primary-action-wrap .hint {
+        margin: 0;
+        text-align: center;
+      }
+
+      .results-inline {
+        width: 100%;
+        margin-top: 24px;
+        padding-top: 22px;
+        border-top: 2px dashed #bfdbfe;
+      }
+
+      .results-inline-title {
+        margin: 0 0 16px;
+        font-size: 19px;
+        font-weight: 800;
+        color: #0f172a;
+        text-align: center;
+      }
+
+      .result-card-actions {
+        margin-top: 14px;
+        justify-content: center;
+      }
+
+      .result-card-actions .btn {
+        flex: 1 1 150px;
+      }
+
+      .actions {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        background: linear-gradient(135deg, #eff6ff 0%, #ffffff 60%, #eef2ff 100%);
+        border-color: #dbeafe;
+        padding: 26px 28px;
+      }
+
+      .actions .btn {
+        max-width: 480px;
+      }
+
+      .actions .hint {
+        margin: 0;
+        text-align: center;
+      }
+
+      .results {
+        border-color: rgba(34, 197, 94, 0.28);
+        box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.05), var(--shadow-card);
+      }
+
+      .results-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .result-card {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px;
+        background: #f8fafc;
+        text-align: center;
+      }
+
+      .result-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+        text-align: left;
+      }
+
+      .result-card-head h3 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: #1e293b;
+      }
+
+      .result-card .result-preview {
+        max-height: 210px;
+        margin-bottom: 12px;
+      }
+
+      .result-card > .result-line {
+        text-align: center;
+      }
+
+      .result-card > .result-line:nth-of-type(1) {
+        font-weight: 700;
+        font-size: 16px;
+        color: var(--ink);
+      }
+
+      .result-card > .result-line:nth-of-type(3) {
+        display: inline-block;
+        margin-top: 6px;
+        padding: 3px 10px;
+        border-radius: 7px;
+        background: #e2e8f0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12.5px;
+        color: #334155;
+        overflow-wrap: anywhere;
+      }
+
+      .summary {
+        margin: 20px 0 16px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        background: var(--primary-soft);
+        border: 1px solid #dbeafe;
+        color: #1e40af;
+        font-size: 14.5px;
+        font-weight: 600;
+        text-align: center;
+      }
+
+      .summary:empty {
+        display: none;
+      }
+
+      .results .button-row {
+        margin-top: 0;
+        gap: 14px;
+      }
+
+      .results .button-row .btn {
+        flex: 1 1 240px;
+      }
+
+      .app-footer {
+        color: var(--muted);
+        font-size: 12.5px;
+        text-align: center;
+        margin-top: 28px;
+        line-height: 1.7;
+      }
+
+      .dimension-grid .field-group {
+        margin-bottom: 0;
+      }
+
+      .pipe-step-tag {
+        margin-left: auto;
+        padding: 4px 11px;
+        border-radius: 999px;
+        background: #eef2ff;
+        color: #4338ca;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0;
+        white-space: nowrap;
+      }
+
+      .pipe-lead {
+        margin: -8px 0 16px;
+        color: var(--muted);
+        font-size: 13.5px;
+      }
+
+      .pipe-editor {
+        margin-top: 20px;
+        padding: 20px;
+        border-radius: 18px;
+        border: 1.5px solid #bfdbfe;
+        background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+        box-shadow: 0 10px 28px -14px rgba(37, 99, 235, 0.2);
+      }
+
+      .pipe-editor .card-head h3 {
+        font-size: 16px;
+        overflow-wrap: anywhere;
+      }
+
+      .pipe-editor .crop-stage {
+        height: 380px;
+        margin-top: 14px;
+      }
+
+      .pipe-controls-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      .pipe-controls-bar label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1e293b;
+      }
+
+      .pipe-select {
+        min-width: 160px;
+        height: 44px;
+        padding: 0 36px 0 14px;
+        border: 1.5px solid var(--line);
+        border-radius: 11px;
+        background-color: #ffffff;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        appearance: none;
+        -webkit-appearance: none;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink);
+        cursor: pointer;
+      }
+
+      .pipe-select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.13);
+      }
+
+      .sig-size-select {
+        width: 100%;
+        margin-bottom: 10px;
+      }
+
+      .sig-hint {
+        margin: 0 0 12px;
+      }
+
+      .spec-guide {
+        margin-top: 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #f8fafc;
+        padding: 10px 14px;
+      }
+
+      .spec-guide summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: #1e293b;
+        font-size: 13.5px;
+      }
+
+      .spec-guide-body {
+        margin-top: 10px;
+        overflow-x: auto;
+      }
+
+      .spec-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+        background: #ffffff;
+      }
+
+      .spec-table th,
+      .spec-table td {
+        text-align: left;
+        padding: 7px 9px;
+        border-bottom: 1px solid #e2e8f0;
+        vertical-align: top;
+      }
+
+      .spec-table th {
+        background: #eef2ff;
+        color: #3730a3;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .spec-table tr:last-child td {
+        border-bottom: none;
+      }
+
+      .notice-ok {
+        margin: 12px 0 0;
+        padding: 11px 14px;
+        border-radius: 11px;
+        background: var(--good-bg);
+        color: #166534;
+        border: 1px solid rgba(21, 128, 61, 0.2);
+        border-left: 4px solid var(--good);
+        font-weight: 600;
+        font-size: 13.5px;
+      }
+
+      .custom-item-actions.wrap {
+        flex-wrap: wrap;
+      }
+
+      .custom-item-actions.wrap .btn {
+        flex: 1 1 calc(50% - 4px);
+      }
+
+      .custom-item.is-selected {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      }
+
+      .custom-item.needs-attention {
+        border-color: #fcd34d;
+        background: #fffdf5;
+      }
+
+      .pipe-step2-grid {
+        margin-top: 16px;
+      }
+
+      .pipe-top-gap {
+        margin-top: 16px;
+      }
+
+      .pipe-download-row {
+        margin-top: 16px;
+        gap: 12px;
+      }
+
+      .pipe-download-row .btn {
+        flex: 1 1 240px;
+      }
+
+      .cards.single {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 680px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .profile-select,
+      .variant-select {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      .variant-select {
+        margin-bottom: 10px;
+      }
+
+      .profile-desc {
+        margin: 10px 0 8px;
+      }
+
+      .profile-source {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #bfdbfe;
+        background: #ffffff;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--primary-dark);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .profile-source:hover {
+        background: #eff6ff;
+      }
+
+      .preset-filter-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .preset-tile-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .preset-tile {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+        min-width: 0;
+        padding: 13px 14px;
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        background: #ffffff;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .preset-tile:hover:not(.active) {
+        border-color: #93c5fd;
+        background: #f8fbff;
+      }
+
+      .preset-tile.active {
+        border-color: var(--primary);
+        background: #eff6ff;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      }
+
+      .preset-tile:focus-visible {
+        outline: 3px solid rgba(37, 99, 235, 0.3);
+        outline-offset: 2px;
+      }
+
+      .preset-tile-tag {
+        font-size: 11px;
+        font-weight: 700;
+        color: #64748b;
+      }
+
+      .preset-tile.active .preset-tile-tag {
+        color: var(--primary-dark);
+      }
+
+      .preset-tile-title {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+      }
+
+      .preset-tile-spec {
+        font-size: 12px;
+        color: #475569;
+        line-height: 1.35;
+      }
+
+      .selected-preset-box {
+        padding: 18px;
+        border-radius: 16px;
+        border: 1.5px solid #bfdbfe;
+        background: #f8fbff;
+      }
+
+      .selected-preset-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 12px;
+      }
+
+      .selected-preset-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.3;
+      }
+
+      .selected-preset-box .profile-desc {
+        margin: 8px 0 4px;
+        color: #334155;
+        font-size: 13.5px;
+        line-height: 1.5;
+      }
+
+      .spec-pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .spec-pill {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 8px;
+        background: #eef2ff;
+        color: #3730a3;
+        font-size: 12px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+
+      .profile-toggles {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 12px;
+        margin: 14px 0;
+        padding: 12px 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #ffffff;
+      }
+
+      .profile-toggles-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #334155;
+        margin-right: 4px;
+      }
+
+      .profile-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 13px;
+        border-radius: 999px;
+        border: 1.5px solid #cbd5e1;
+        background: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        color: #334155;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+
+      .profile-check:has(input:checked) {
+        border-color: var(--primary);
+        background: #eff6ff;
+        color: var(--primary-dark);
+      }
+
+      .profile-check input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--primary);
+      }
+
+      .small-label {
+        font-size: 13px;
+        color: #475569;
+        margin-top: 6px;
+        margin-bottom: 6px;
+      }
+
+      .advanced-details {
+        margin-top: 14px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 14px;
+        background: #f8fafc;
+        padding: 12px 16px;
+      }
+
+      .advanced-details summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: #1e293b;
+        font-size: 14.5px;
+      }
+
+      .advanced-details[open] summary {
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .advanced-details .dimension-grid {
+        margin-bottom: 12px;
+      }
+
+      .size-summary {
+        margin: 14px 0 0;
+        padding: 11px 14px;
+        border-radius: 12px;
+        background: #eef2ff;
+        border: 1px solid #c7d2fe;
+        color: #3730a3;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.45;
+      }
+
+      .text-link {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--primary-dark);
+        font: inherit;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+      }
+
+      .text-link:hover {
+        color: var(--primary);
+      }
+
+      .reference-section {
+        margin-top: 8px;
+      }
+
+      .reference-section .step-num {
+        font-style: italic;
+        font-family: Georgia, serif;
+      }
+
+      .quick-fill-group {
+        margin: 0 0 18px;
+        padding: 12px 14px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        background: #f8fafc;
+      }
+
+      .quick-fill-group .pipe-select {
+        margin-top: 8px;
+      }
+
+      .topbar-controls {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 16px;
+        position: relative;
+        z-index: 5;
+      }
+
+      .topbar-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid var(--line);
+        box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.12);
+      }
+
+      .topbar-btn {
+        appearance: none;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #334155;
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 700;
+        line-height: 1.2;
+        min-height: 32px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .topbar-btn:hover:not(:disabled) {
+        background: var(--primary-soft);
+        color: var(--primary-dark);
+      }
+
+      .topbar-btn:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
+
+      .topbar-btn.active {
+        background: var(--primary);
+        color: #ffffff;
+        box-shadow: 0 2px 6px -2px rgba(37, 99, 235, 0.45);
+      }
+
+      .topbar-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .topbar-btn.size-btn {
+        min-width: 40px;
+        font-weight: 800;
+      }
+
+      .topbar-btn.size-btn.size-down {
+        font-size: 12.5px;
+      }
+
+      .topbar-btn.size-btn.size-up {
+        font-size: 15.5px;
+      }
+
+      .lang-btn[lang="hi"] {
+        font-family: "Noto Sans Devanagari", "Mangal", "Kohinoor Devanagari", system-ui, sans-serif;
+      }
+
+      html[lang="hi"] body {
+        font-family: "Noto Sans Devanagari", "Mangal", "Kohinoor Devanagari", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+
+      @media (max-width: 760px) {
+        .topbar-controls {
+          justify-content: center;
+          gap: 8px;
+          margin-bottom: 14px;
+        }
+
+        .topbar-btn {
+          padding: 5px 10px;
+          font-size: 13px;
+          min-height: 32px;
+        }
+
+        .app {
+          padding: 28px 14px 40px;
+        }
+
+        .app-header {
+          margin-bottom: 26px;
+        }
+
+        .mode-tabs {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 10px;
+          margin-bottom: 20px;
+        }
+
+        .mode-tab {
+          min-height: 0;
+          padding: 13px 14px;
+          gap: 5px;
+          border-radius: 14px;
+        }
+
+        .mode-tab.active::after {
+          top: 13px;
+          right: 12px;
+          font-size: 10.5px;
+        }
+
+        .mode-tab-title {
+          font-size: 16px;
+        }
+
+        .mode-tab-desc {
+          font-size: 12.5px;
+        }
+
+        .mode-tab-when {
+          display: none;
+        }
+
+        .mode-banner {
+          padding: 14px 15px;
+          border-radius: 14px;
+          margin-bottom: 16px;
+        }
+
+        .mode-banner-title {
+          font-size: 16.5px;
+        }
+
+        .flow-steps {
+          gap: 8px;
+        }
+
+        .flow-steps li + li::before {
+          content: none;
+        }
+
+        .preset-tile-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+        }
+
+        .preset-tile {
+          padding: 11px 11px;
+          gap: 4px;
+        }
+
+        .preset-tile-title {
+          font-size: 13.5px;
+        }
+
+        .preset-tile-spec {
+          font-size: 11.5px;
+        }
+
+        .selected-preset-box {
+          padding: 14px;
+        }
+
+        .selected-preset-head {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .step {
+          padding: 20px 16px;
+          border-radius: 18px;
+          margin-bottom: 16px;
+        }
+
+        .step h2 {
+          font-size: 18px;
+          margin-bottom: 16px;
+          flex-wrap: wrap;
+        }
+
+        .pipe-step-tag {
+          margin-left: 0;
+          font-size: 11px;
+        }
+
+        .cards,
+        .results-grid,
+        .dimension-grid,
+        .custom-grid {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+
+        .card {
+          padding: 18px;
+        }
+
+        .crop-stage {
+          height: 260px;
+        }
+
+        .pipe-editor {
+          padding: 14px;
+        }
+
+        .pipe-editor .crop-stage {
+          height: 280px;
+        }
+
+        .pipe-select {
+          flex: 1 1 100%;
+        }
+
+        .profile-select,
+        .variant-select {
+          width: 100%;
+          max-width: 100%;
+          min-width: 0;
+          flex-basis: auto;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-delay: 0ms !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <div class="topbar-controls" id="topbar-controls">
+        <div class="topbar-group" id="lang-switch" role="group" aria-label="Language / भाषा">
+          <button type="button" class="topbar-btn lang-btn active" data-lang="en" aria-pressed="true" lang="en">English</button>
+          <button type="button" class="topbar-btn lang-btn" data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button>
+        </div>
+        <div class="topbar-group" id="text-size-group" role="group" aria-label="Text size" title="Text size">
+          <button type="button" class="topbar-btn size-btn size-down" data-text-scale="down" aria-label="Decrease text size" title="Decrease text size">A-</button>
+          <button type="button" class="topbar-btn size-btn size-reset" data-text-scale="reset" aria-label="Reset text size" title="Reset text size">A</button>
+          <button type="button" class="topbar-btn size-btn size-up" data-text-scale="up" aria-label="Increase text size" title="Increase text size">A+</button>
+        </div>
+      </div>
+      <header class="app-header">
+        <h1>Image Resizer</h1>
+        <p data-badge-text="100% in-browser · Nothing uploaded">Photo &amp; document resizing for Aadhaar, PAN, Passport, Driving Licence, IBPS and any custom KB size — free and private on your device.</p>
+      </header>
+
+      <div class="mode-tabs" role="tablist" aria-label="Choose a resize mode">
+        <button type="button" class="mode-tab" id="tab-pipeline" data-mode-tab="pipeline" data-active-label="Selected" role="tab" aria-selected="false" aria-controls="pipeline-panel" tabindex="-1">
+          <span class="mode-tab-head">
+            <span class="mode-tab-icon" aria-hidden="true">1</span>
+            <span class="mode-tab-title">Crop → Resize</span>
+          </span>
+          <span class="mode-tab-desc">Crop many images yourself to any shape. Crops already inside your KB range skip resizing.</span>
+          <span class="mode-tab-when">Best for: cropping batches before resizing</span>
+        </button>
+        <button type="button" class="mode-tab" id="tab-custom" data-mode-tab="custom" data-active-label="Selected" role="tab" aria-selected="false" aria-controls="custom-panel" tabindex="-1">
+          <span class="mode-tab-head">
+            <span class="mode-tab-icon" aria-hidden="true">2</span>
+            <span class="mode-tab-title">Custom Resize</span>
+          </span>
+          <span class="mode-tab-desc">Type your own KB limit and pixel size, resize up to 50 images at once. No cropping needed.</span>
+          <span class="mode-tab-when">Best for: any specific KB / pixel target</span>
+        </button>
+        <button type="button" class="mode-tab active" id="tab-preset" data-mode-tab="preset" data-active-label="Selected" role="tab" aria-selected="true" aria-controls="preset-panel">
+          <span class="mode-tab-head">
+            <span class="mode-tab-icon" aria-hidden="true">3</span>
+            <span class="mode-tab-title">Presets</span>
+          </span>
+          <span class="mode-tab-desc">Ready-made rules for IBPS, SSC, Railway RRB, Army, Aadhaar, PAN, Passport, DL and more. Pixels, KB and DPI are set for you.</span>
+          <span class="mode-tab-when">Best for: one customer’s form photo / signature</span>
+        </button>
+      </div>
+
+      <div id="preset-panel" class="mode-panel" role="tabpanel" aria-labelledby="tab-preset">
+        <div class="mode-banner">
+          <p class="mode-banner-title">Presets — official sizes applied automatically</p>
+          <p>Pick an exam or document below, add and crop the images for one customer, then download individual JPGs or one ZIP.</p>
+          <ol class="flow-steps" aria-label="Steps in Presets">
+            <li>Pick a preset</li>
+            <li>Name &amp; crop</li>
+            <li>Resize &amp; download</li>
+          </ol>
+        </div>
+
+        <section class="step" aria-labelledby="step-choose-heading">
+          <h2 id="step-choose-heading"><span class="step-num">1</span> Choose what you are preparing</h2>
+
+          <div class="preset-filter-row" id="preset-filter-row" role="group" aria-label="Filter presets by category"></div>
+          <div class="preset-tile-grid" id="preset-tile-grid" role="group" aria-label="Available presets"></div>
+
+          <label class="sr-only" for="preset-profile-select">Selected preset</label>
+          <select id="preset-profile-select" class="pipe-select profile-select sr-only" tabindex="-1"></select>
+
+          <div class="selected-preset-box">
+            <div class="selected-preset-head">
+              <h3 class="selected-preset-title" id="preset-selected-title">IBPS / SBI — Photo &amp; Signature</h3>
+              <a id="preset-profile-source" class="profile-source" href="https://www.ibps.in/" target="_blank" rel="noopener noreferrer">Official source ↗</a>
+            </div>
+            <p class="hint profile-desc" id="preset-profile-desc"></p>
+            <div class="spec-pill-row" id="preset-spec-summary" aria-label="Included output sizes"></div>
+
+            <div class="profile-toggles" id="preset-item-toggles" role="group" aria-label="Choose which items to prepare">
+              <span class="profile-toggles-label">Include in this set:</span>
+              <label class="profile-check">
+                <input type="checkbox" data-item-toggle="photo" checked />
+                <span id="toggle-label-photo">Photo</span>
+              </label>
+              <label class="profile-check">
+                <input type="checkbox" data-item-toggle="signature" checked />
+                <span id="toggle-label-signature">Signature</span>
+              </label>
+            </div>
+
+            <div id="preset-aspect-group" class="field-group" hidden>
+              <label class="field-label" for="preset-aspect-select">Crop shape / orientation</label>
+              <select id="preset-aspect-select" class="pipe-select profile-select"></select>
+              <p class="hint">Card and paper shapes are used for flexible-size scans. Changing shape after cropping asks you to re-crop.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="step" aria-labelledby="step-upload-heading">
+          <h2 id="step-upload-heading"><span class="step-num">2</span> Customer name &amp; crop</h2>
+
+          <div class="field-group" style="margin-bottom: 20px;">
+            <label class="field-label" for="customer-name">Customer name</label>
+            <input
+              id="customer-name"
+              class="name-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="100"
+              placeholder="e.g. Rahul Kumar"
+            />
+            <p class="hint">Used for the ZIP name and the JPG file names — e.g. <strong>Rahul_Kumar.zip</strong>.</p>
+          </div>
+
+          <div class="cards" id="preset-cards">
+            <div class="card" data-kind="photo">
+              <div class="card-head">
+                <h3 data-role="title">Photo</h3>
+                <span class="badge badge-neutral" data-role="status">Not added</span>
+              </div>
+              <p class="spec" data-role="spec">200 × 230 px · JPG · 20–50 KB</p>
+              <label class="field-label small-label" data-role="variant-label" for="photo-size-select" hidden>Output size option</label>
+              <select id="photo-size-select" data-role="variant-select" class="pipe-select variant-select" hidden></select>
+              <p class="hint sig-hint" data-role="slot-hint">IBPS photo: 20–50 KB and 200 × 230 px (preferred). Output is JPG at 200 DPI.</p>
+              <div class="dropzone" data-role="dropzone" tabindex="0" role="button" aria-label="Choose or drop photo">
+                <p class="drop-title" data-role="drop-title">Drop photo here</p>
+                <button type="button" class="btn btn-secondary" data-role="pick">Choose Photo</button>
+                <p class="drop-sub">JPG or PNG only</p>
+              </div>
+              <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" data-role="file" hidden />
+              <p class="error" data-role="error" hidden></p>
+              <div class="crop-panel" data-role="crop-panel" hidden>
+                <div class="crop-stage"><img data-role="crop-image" alt="Crop photo" /></div>
+                <p class="hint" data-role="crop-hint">Crop box is locked to 200 × 230. Drag to move, use the buttons to rotate or zoom.</p>
+                <div class="crop-controls">
+                  <button type="button" class="btn btn-small" data-action="rotate-left">Rotate left</button>
+                  <button type="button" class="btn btn-small" data-action="rotate-right">Rotate right</button>
+                  <button type="button" class="btn btn-small" data-action="zoom-in">Zoom in</button>
+                  <button type="button" class="btn btn-small" data-action="zoom-out">Zoom out</button>
+                  <button type="button" class="btn btn-small" data-action="reset">Reset</button>
+                </div>
+                <div class="button-row">
+                  <button type="button" class="btn btn-primary" data-action="confirm">Use this crop</button>
+                  <button type="button" class="btn btn-secondary" data-action="replace">Replace file</button>
+                </div>
+              </div>
+              <div class="result-panel" data-role="result-panel" hidden>
+                <img class="result-preview" data-role="preview" alt="Processed photo preview" />
+                <div class="result-meta">
+                  <p class="result-line" data-role="dimensions"></p>
+                  <p class="result-line" data-role="size"></p>
+                  <p class="result-line" data-role="filename"></p>
+                </div>
+                <p class="error" data-role="reason" hidden></p>
+                <div class="button-row card-result-actions">
+                  <button type="button" class="btn btn-primary btn-small" data-action="download" data-role="download" hidden>Download JPG</button>
+                  <button type="button" class="btn btn-secondary btn-small" data-action="recrop">Re-crop</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" data-kind="signature">
+              <div class="card-head">
+                <h3 data-role="title">Signature</h3>
+                <span class="badge badge-neutral" data-role="status">Not added</span>
+              </div>
+              <p class="spec" data-role="spec">140 × 60 px · JPG · 10–20 KB</p>
+              <label class="field-label small-label" data-role="variant-label" for="signature-size-select">Output size option</label>
+              <select id="signature-size-select" data-role="variant-select" class="pipe-select sig-size-select variant-select">
+                <option value="ibps-preferred" selected>Standard 140 × 60 px (IBPS preferred)</option>
+                <option value="extra-sharp">Extra sharp 280 × 120 px (same 7:3 shape)</option>
+              </select>
+              <p class="hint sig-hint" data-role="slot-hint">IBPS strictly requires 10–20 KB and a clearly visible signature (140 × 60 px is “preferred”). Paper is cleaned to white and ink darkened so strokes stay sharp.</p>
+              <div class="dropzone" data-role="dropzone" tabindex="0" role="button" aria-label="Choose or drop signature">
+                <p class="drop-title" data-role="drop-title">Drop signature here</p>
+                <button type="button" class="btn btn-secondary" data-role="pick">Choose Signature</button>
+                <p class="drop-sub">JPG or PNG only</p>
+              </div>
+              <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" data-role="file" hidden />
+              <p class="error" data-role="error" hidden></p>
+              <div class="crop-panel" data-role="crop-panel" hidden>
+                <div class="crop-stage"><img data-role="crop-image" alt="Crop signature" /></div>
+                <p class="hint" data-role="crop-hint">Crop box keeps the wide 7:3 signature shape. Sign tightly around the signature so strokes fill the frame. Drag to move, use the buttons to rotate or zoom.</p>
+                <div class="crop-controls">
+                  <button type="button" class="btn btn-small" data-action="rotate-left">Rotate left</button>
+                  <button type="button" class="btn btn-small" data-action="rotate-right">Rotate right</button>
+                  <button type="button" class="btn btn-small" data-action="zoom-in">Zoom in</button>
+                  <button type="button" class="btn btn-small" data-action="zoom-out">Zoom out</button>
+                  <button type="button" class="btn btn-small" data-action="reset">Reset</button>
+                </div>
+                <div class="button-row">
+                  <button type="button" class="btn btn-primary" data-action="confirm">Use this crop</button>
+                  <button type="button" class="btn btn-secondary" data-action="replace">Replace file</button>
+                </div>
+              </div>
+              <div class="result-panel" data-role="result-panel" hidden>
+                <img class="result-preview" data-role="preview" alt="Processed signature preview" />
+                <div class="result-meta">
+                  <p class="result-line" data-role="dimensions"></p>
+                  <p class="result-line" data-role="size"></p>
+                  <p class="result-line" data-role="filename"></p>
+                </div>
+                <p class="error" data-role="reason" hidden></p>
+                <div class="button-row card-result-actions">
+                  <button type="button" class="btn btn-primary btn-small" data-action="download" data-role="download" hidden>Download JPG</button>
+                  <button type="button" class="btn btn-secondary btn-small" data-action="recrop">Re-crop</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="step process-step" aria-labelledby="step-process-heading">
+          <h2 id="step-process-heading"><span class="step-num">3</span> Resize &amp; download</h2>
+          <div class="primary-action-wrap">
+            <button id="process-btn" class="btn btn-primary btn-large" type="button" disabled>Resize &amp; Preview</button>
+            <p id="process-hint" class="hint">Add and crop the photo and signature first.</p>
+          </div>
+
+          <div id="results" class="results-inline" hidden>
+            <h3 class="results-inline-title">Your ready-to-upload files</h3>
+            <div id="results-grid" class="results-grid"></div>
+            <p id="results-summary" class="summary"></p>
+            <div class="button-row">
+              <button id="download-btn" class="btn btn-primary btn-large" type="button" disabled>Download ZIP</button>
+              <button id="next-btn" class="btn btn-secondary btn-large" type="button">Next customer</button>
+            </div>
+          </div>
+        </section>
+
+        <footer class="app-footer" id="preset-footer">
+          IBPS preset: Photo 200 × 230 px (20–50 KB) · Signature 140 × 60 px or Extra sharp 280 × 120 px (10–20 KB) · JPG, 200 DPI
+        </footer>
+      </div>
+
+      <div id="pipeline-panel" class="mode-panel" role="tabpanel" aria-labelledby="tab-pipeline" hidden>
+        <div class="mode-banner">
+          <p class="mode-banner-title">Crop → Resize — crop batches, resize only what needs it</p>
+          <p>Choose a KB range, then crop each image. Crops already inside that range are downloaded as-is without re-compression; only out-of-range crops appear in Step 3.</p>
+          <ol class="flow-steps" aria-label="Steps in Crop to Resize">
+            <li>Set KB range</li>
+            <li>Crop images</li>
+            <li>Resize if needed</li>
+            <li>Download</li>
+          </ol>
+        </div>
+
+        <section class="step" aria-labelledby="pipe-range-heading">
+          <h2 id="pipe-range-heading"><span class="step-num">1</span> Set KB range &amp; image type</h2>
+          <div class="field-group">
+            <span class="field-label">Image type</span>
+            <div class="chip-row" role="group" aria-label="Image type for pipeline">
+              <button type="button" class="chip active" data-pipe-mode="general">Photo / general</button>
+              <button type="button" class="chip" data-pipe-mode="signature">Signature / handwriting</button>
+            </div>
+            <p class="hint" id="pipe-mode-hint">General mode keeps JPG quality at 45% or higher and never auto-shrinks below 200 px on the longest side. Choose Signature mode for pen signatures on paper.</p>
+          </div>
+          <div class="dimension-grid">
+            <div class="field-group">
+              <label class="field-label" for="pipe-min-kb">Min size (KB)</label>
+              <input
+                id="pipe-min-kb"
+                class="name-input"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                max="10240"
+                step="any"
+                value="20"
+              />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="pipe-max-kb">Max size (KB)</label>
+              <input
+                id="pipe-max-kb"
+                class="name-input"
+                type="number"
+                inputmode="decimal"
+                min="1"
+                max="10240"
+                step="any"
+                value="50"
+              />
+            </div>
+          </div>
+          <div class="chip-row" role="group" aria-label="Quick KB range presets">
+            <button type="button" class="chip" data-min-kb="10" data-max-kb="20">10–20 KB</button>
+            <button type="button" class="chip active" data-min-kb="20" data-max-kb="50">20–50 KB</button>
+            <button type="button" class="chip" data-min-kb="10" data-max-kb="50">10–50 KB</button>
+            <button type="button" class="chip" data-min-kb="0" data-max-kb="50">Under 50 KB</button>
+            <button type="button" class="chip" data-min-kb="0" data-max-kb="100">Under 100 KB</button>
+            <button type="button" class="chip" data-min-kb="20" data-max-kb="100">20–100 KB</button>
+          </div>
+          <p class="hint" id="pipe-range-hint">Cropped images already inside this range are marked “Already within range” and skip Step 3 — no re-compression.</p>
+
+          <details class="advanced-details" id="pipe-advanced-details">
+            <summary>Optional: max pixel width / height &amp; auto-adjust</summary>
+            <div class="dimension-grid">
+              <div class="field-group">
+                <label class="field-label" for="pipe-max-width">Max width (px, optional)</label>
+                <input
+                  id="pipe-max-width"
+                  class="name-input"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="12000"
+                  step="1"
+                  placeholder="Auto"
+                />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="pipe-max-height">Max height (px, optional)</label>
+                <input
+                  id="pipe-max-height"
+                  class="name-input"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="12000"
+                  step="1"
+                  placeholder="Auto"
+                />
+              </div>
+            </div>
+            <label class="checkbox-row pipe-top-gap" for="pipe-auto-adjust">
+              <input id="pipe-auto-adjust" type="checkbox" checked />
+              <span class="checkbox-copy">
+                <strong>Auto-adjust pixel dimensions</strong>
+                <small id="pipe-auto-adjust-note">Adjusts width and height proportionally to hit the KB range while keeping JPG quality at 45% or higher (never shrinks below 200 px longest side).</small>
+              </span>
+            </label>
+          </details>
+
+          <button type="button" class="text-link js-open-ref" data-ref-target="ref-exams-details">See typical exam signature KB ranges ↓</button>
+        </section>
+
+        <section class="step" aria-labelledby="pipe-upload-heading">
+          <h2 id="pipe-upload-heading"><span class="step-num">2</span> Upload &amp; crop images</h2>
+          <p class="pipe-lead">Add JPG/PNG images below. The crop box opens automatically — pick a <strong>Crop shape</strong>, frame the subject, and click <strong>Crop &amp; check size</strong>. We check each crop against your KB range and open the next photo automatically.</p>
+          <div class="dropzone" id="pipe-dropzone" tabindex="0" role="button" aria-label="Choose or drop images to crop">
+            <p class="drop-title">Drop images here</p>
+            <button type="button" class="btn btn-secondary" id="pipe-pick-btn">Choose Images</button>
+            <p class="drop-sub">JPG or PNG · Single or multiple · Up to 50 images</p>
+          </div>
+          <input type="file" id="pipe-file-input" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple hidden />
+          <p class="error" id="pipe-message" hidden></p>
+          <p class="notice-warn" id="pipe-warning" hidden></p>
+          <p class="notice-ok" id="pipe-notice" role="status" hidden></p>
+
+          <div id="pipe-editor-section" class="pipe-editor" hidden>
+            <div class="card-head">
+              <h3 id="pipe-editor-title">Crop image</h3>
+              <span class="badge badge-warn" id="pipe-editor-badge">In crop box</span>
+            </div>
+            <p class="hint" id="pipe-editor-sub">Drag to position, resize the corners, then click Crop &amp; check size.</p>
+            <div class="crop-stage"><img id="pipe-crop-image" alt="Crop editor canvas" /></div>
+            <div class="pipe-controls-bar">
+              <label for="pipe-aspect">Crop shape</label>
+              <select id="pipe-aspect" class="pipe-select">
+                <option value="0" selected>Free (any shape)</option>
+                <option value="1">1:1 (Square)</option>
+                <option value="0.75">3:4 (Portrait)</option>
+                <option value="1.3333333333333333">4:3 (Landscape)</option>
+                <option value="0.6666666666666666">2:3 (Passport style)</option>
+                <option value="0.8695652173913043">IBPS Photo (200×230)</option>
+                <option value="2.3333333333333335">IBPS Signature (140×60)</option>
+                <option value="2.5">India Post Sig (5:2)</option>
+                <option value="1.585185185185185">ID Card (85.6×54 CR80)</option>
+                <option value="0.713768115942029">PAN Photo (197×276)</option>
+                <option value="2.2547770700636943">PAN Sig Protean (354×157)</option>
+                <option value="0.7777777777777778">Passport Photo (630×810)</option>
+                <option value="0.8">DL Photo (420×525)</option>
+                <option value="4">DL Sig (256×64)</option>
+                <option value="0.7070707070707071">A4 Portrait (210×297)</option>
+              </select>
+            </div>
+            <div class="crop-controls">
+              <button type="button" class="btn btn-small" data-pipe-action="rotate-left">Rotate left</button>
+              <button type="button" class="btn btn-small" data-pipe-action="rotate-right">Rotate right</button>
+              <button type="button" class="btn btn-small" data-pipe-action="zoom-in">Zoom in</button>
+              <button type="button" class="btn btn-small" data-pipe-action="zoom-out">Zoom out</button>
+              <button type="button" class="btn btn-small" data-pipe-action="reset">Reset</button>
+            </div>
+            <div class="button-row">
+              <button type="button" class="btn btn-primary" id="pipe-crop-btn">Crop &amp; check size</button>
+              <button type="button" class="btn btn-secondary" id="pipe-editor-close-btn">Cancel</button>
+            </div>
+          </div>
+
+          <div id="pipe-queue-section" class="custom-list-section" hidden>
+            <div class="custom-list-head">
+              <p class="custom-count" id="pipe-queue-count"></p>
+              <button type="button" class="btn btn-secondary btn-small" id="pipe-clear-btn">Clear all</button>
+            </div>
+            <div class="custom-grid" id="pipe-queue-grid"></div>
+          </div>
+        </section>
+
+        <section id="pipe-step2-section" class="step" hidden aria-labelledby="pipe-step2-heading">
+          <h2 id="pipe-step2-heading"><span class="step-num">3</span> Resize images outside range</h2>
+          <p class="pipe-lead">Only cropped images outside your desired KB range appear here. Images marked “Already within range” skip this step. <a href="#pipe-range-heading" class="text-link" style="margin-top: 0;">Change max pixels or range in Step 1 ↑</a></p>
+
+          <div class="custom-grid pipe-step2-grid" id="pipe-step2-grid"></div>
+
+          <div class="button-row">
+            <button id="pipe-resize-btn" class="btn btn-primary btn-large" type="button" disabled>Resize outside-range images</button>
+          </div>
+          <p class="hint" id="pipe-resize-hint"></p>
+        </section>
+
+        <section id="pipe-download-section" class="step results" hidden aria-labelledby="pipe-download-heading">
+          <h2 id="pipe-download-heading"><span class="step-num">4</span> Summary &amp; download</h2>
+          <div class="field-group">
+            <label class="field-label" for="pipe-customer-name">Customer name <span class="field-optional">(optional — used for ZIP name)</span></label>
+            <input
+              id="pipe-customer-name"
+              class="name-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="100"
+              placeholder="e.g. Rahul Kumar"
+            />
+          </div>
+          <p id="pipe-summary" class="summary"></p>
+          <p id="pipe-download-hint" class="hint"></p>
+          <div class="button-row pipe-download-row">
+            <button id="pipe-zip-btn" class="btn btn-primary btn-large" type="button" disabled>Download all JPGs (ZIP)</button>
+            <button id="pipe-next-btn" class="btn btn-secondary btn-large" type="button">Next customer</button>
+          </div>
+        </section>
+
+        <footer class="app-footer">
+          JPG output at 200 DPI · “Already within range” files are saved directly without re-compression · Nothing leaves your device
+        </footer>
+      </div>
+
+      <div id="custom-panel" class="mode-panel" role="tabpanel" aria-labelledby="tab-custom" hidden>
+        <div class="mode-banner">
+          <p class="mode-banner-title">Custom Resize — your own KB and pixel limits, no cropping</p>
+          <p>Drop images, type the KB target you were given, and download resized JPGs. Ideal when a portal’s limits aren’t covered by Presets or when you have many images.</p>
+          <ol class="flow-steps" aria-label="Steps in Custom Resize">
+            <li>Add images</li>
+            <li>Set target size</li>
+            <li>Resize &amp; download</li>
+          </ol>
+        </div>
+
+        <section class="step" aria-labelledby="custom-upload-heading">
+          <h2 id="custom-upload-heading"><span class="step-num">1</span> Add images</h2>
+          <div class="dropzone" id="custom-dropzone" tabindex="0" role="button" aria-label="Choose or drop images to resize">
+            <p class="drop-title">Drop images here</p>
+            <button type="button" class="btn btn-secondary" id="custom-pick-btn">Choose Images</button>
+            <p class="drop-sub">JPG or PNG · Single or multiple · Up to 50 images · No cropping</p>
+          </div>
+          <input type="file" id="custom-file-input" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple hidden />
+          <p class="error" id="custom-message" hidden></p>
+          <p class="notice-warn" id="custom-warning" hidden></p>
+
+          <div id="custom-list-section" class="custom-list-section" hidden>
+            <div class="custom-list-head">
+              <p class="custom-count" id="custom-count"></p>
+              <button type="button" class="btn btn-secondary btn-small" id="custom-clear-btn">Clear all</button>
+            </div>
+            <div class="custom-grid" id="custom-grid"></div>
+          </div>
+        </section>
+
+        <section class="step" aria-labelledby="custom-target-heading">
+          <h2 id="custom-target-heading"><span class="step-num">2</span> Set target size</h2>
+
+          <div class="field-group">
+            <span class="field-label">Image type</span>
+            <div class="chip-row" role="group" aria-label="Image type for resizing">
+              <button type="button" class="chip active" data-resize-mode="general">Photo / general</button>
+              <button type="button" class="chip" data-resize-mode="signature">Signature / handwriting</button>
+            </div>
+            <p class="hint" id="custom-mode-hint">Photo mode keeps JPG quality at 45% or higher and never auto-shrinks below 200 px on the longest side.</p>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="custom-target-kb">Target file size (KB)</label>
+              <span class="field-optional">Leave blank if resizing only by pixels</span>
+            </div>
+            <input
+              id="custom-target-kb"
+              class="name-input"
+              type="number"
+              inputmode="decimal"
+              min="1"
+              max="10240"
+              step="any"
+              value="50"
+              placeholder="e.g. 50"
+            />
+            <div class="chip-row" role="group" aria-label="Quick target size presets">
+              <button type="button" class="chip" data-kb="10">10 KB</button>
+              <button type="button" class="chip" data-kb="20">20 KB</button>
+              <button type="button" class="chip active" data-kb="50">50 KB</button>
+              <button type="button" class="chip" data-kb="100">100 KB</button>
+              <button type="button" class="chip" data-kb="200">200 KB</button>
+            </div>
+          </div>
+
+          <div class="quick-fill-group">
+            <label class="field-label" for="custom-doc-preset">Common size shortcut (optional — fills target &amp; max pixels below)</label>
+            <select id="custom-doc-preset" class="pipe-select profile-select">
+              <option value="" selected>Pick a common size…</option>
+            </select>
+          </div>
+
+          <details class="advanced-details" id="custom-advanced-details">
+            <summary>Advanced: desired width / height (px) &amp; auto-shrink</summary>
+            <div class="dimension-grid">
+              <div class="field-group">
+                <label class="field-label" for="custom-desired-width">Desired width (px)</label>
+                <input
+                  id="custom-desired-width"
+                  class="name-input"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="12000"
+                  step="1"
+                  placeholder="Keep original"
+                />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="custom-desired-height">Desired height (px)</label>
+                <input
+                  id="custom-desired-height"
+                  class="name-input"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="12000"
+                  step="1"
+                  placeholder="Keep original"
+                />
+              </div>
+            </div>
+            <label class="checkbox-row" for="custom-auto-shrink">
+              <input id="custom-auto-shrink" type="checkbox" checked />
+              <span class="checkbox-copy">
+                <strong>Auto-shrink dimensions if needed</strong>
+                <small id="custom-auto-shrink-note">Shrinks pixels proportionally within a readable limit (never below 200 px longest side for photos, 400 px for signatures).</small>
+              </span>
+            </label>
+            <p class="hint">Output is JPG (200 DPI), aspect ratio preserved (never stretched). Files are kept at or below the entered KB — safe whether 1 KB means 1,000 or 1,024 bytes. Signature mode cleans paper shadows to white and darkens ink.</p>
+          </details>
+
+          <p class="size-summary" id="custom-size-summary" aria-live="polite">Target: ≤50 KB · Photo mode</p>
+          <button type="button" class="text-link js-open-ref" data-ref-target="ref-exams-details">Not sure which KB limit a form wants? Open the exam size chart ↓</button>
+        </section>
+
+        <section class="step process-step" aria-labelledby="custom-process-heading">
+          <h2 id="custom-process-heading"><span class="step-num">3</span> Resize &amp; download</h2>
+          <div class="primary-action-wrap">
+            <button id="custom-process-btn" class="btn btn-primary btn-large" type="button" disabled>Resize Images</button>
+            <p id="custom-hint" class="hint">Add at least one image to resize.</p>
+          </div>
+          <div class="button-row custom-download-row">
+            <button id="custom-zip-btn" class="btn btn-primary btn-large" type="button" disabled>Download ZIP</button>
+          </div>
+          <p class="hint" style="text-align: center;">Need single JPGs instead of a ZIP? Use the Download JPG button on each image card in Step 1.</p>
+        </section>
+
+        <footer class="app-footer">
+          Change KB or pixel settings and click Resize Images again to re-process the same images. Nothing leaves your device.
+        </footer>
+      </div>
+
+      <section class="step reference-section" aria-labelledby="reference-heading">
+        <h2 id="reference-heading"><span class="step-num" aria-hidden="true">i</span> Official rules &amp; size reference</h2>
+        <p class="pipe-lead">Optional reading — Presets already apply these rules for you. Tap a topic to check limits, source notes and caveats.</p>
+
+        <details class="spec-guide" id="ref-ids-details">
+          <summary>ID &amp; travel documents: Aadhaar, PAN, Passport, Driving Licence, Voter ID</summary>
+          <div class="spec-guide-body">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>Purpose</th>
+                  <th>Official requirement</th>
+                  <th>Notes / caveats</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Aadhaar (UIDAI)</strong></td>
+                  <td>MyAadhaar online document update: JPEG, PNG or PDF under 2 MB. New enrolment photo is captured live at Aadhaar centre.</td>
+                  <td>No UIDAI online enrolment photo upload spec. Card scan KB caps (50/100/200 KB etc.) are set by the bank/KYC/job site you upload to.</td>
+                </tr>
+                <tr>
+                  <td><strong>PAN — Protean (NSDL)</strong></td>
+                  <td>Photo: 3.5 × 2.5 cm, 200 DPI, colour JPEG, max 20 KB (197 × 276 px). Signature: 4.5 × 2.0 cm, 200 DPI, colour JPEG, max 10 KB (354 × 157 px).</td>
+                  <td>Supporting docs (POI/POA): 200 DPI, B&amp;W, PDF/A or JPEG, max 300 KB/page. If a portal asks for PDF/A specifically, upload PDF there.</td>
+                </tr>
+                <tr>
+                  <td><strong>PAN — UTIITSL</strong></td>
+                  <td>Photo: 300 DPI, colour, 213 × 213 px, under 30 KB, JPEG. Signature: 600 DPI, black &amp; white, under 60 KB, JPEG.</td>
+                  <td>UTIITSL specifies no pixel dimensions for signature. Application form + POI/POA PDF/A is a separate combined PDF upload (max 2 MB).</td>
+                </tr>
+                <tr>
+                  <td><strong>Passport upload</strong></td>
+                  <td>Photo upload: exact 630 × 810 px, JPEG, under 250 KB. Signature upload: white background, under 100 KB, JPEG.</td>
+                  <td>Printed photo is 35 × 45 mm. Most domestic adult applications take live photo at PSK; upload limits apply where portal offers upload.</td>
+                </tr>
+                <tr>
+                  <td><strong>Driving Licence (Sarathi)</strong></td>
+                  <td>JPG, minimum 300 DPI, True Color, max 20 KB. Preferred sizes: photo 420 × 525 px, signature 256 × 64 px (listed as 10–20 KB).</td>
+                  <td>Some state Sarathi portals show larger limits on their live upload screen — check your state’s upload box.</td>
+                </tr>
+                <tr>
+                  <td><strong>Voter ID (ECI Form 6)</strong></td>
+                  <td>Colour 4.5 × 3.5 cm unsigned photo on white background. Portal JPG upload up to 2 MB.</td>
+                  <td>ECI does not publish fixed pixel dimensions; 413 × 531 px is 3.5 × 4.5 cm at 300 DPI.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <details class="spec-guide" id="ref-exams-details">
+          <summary>Bank &amp; govt exams: IBPS / SBI, SSC, Railway (RRB), Army Agniveer, UPSC, NEET, India Post GDS</summary>
+          <div class="spec-guide-body">
+            <table class="spec-table">
+              <thead>
+                <tr><th>Form</th><th>Photo KB</th><th>Signature KB</th><th>Preferred pixels / notes</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>IBPS / SBI</strong></td><td>20–50 KB</td><td><strong>10–20 KB</strong></td><td>Photo 200×230 px · sig 140×60 px preferred (use IBPS Preset)</td></tr>
+                <tr><td><strong>SSC</strong> (CGL, CHSL, GD)</td><td>Live photo on portal (no upload)</td><td><strong>10–20 KB</strong></td><td>JPG, about 6.0×2.0 cm (709×236 px @300 DPI) in clause 9.6; annexure step 1(b) says 4.0×2.0 cm (472×236 px). Fills ≥80% of drawn box; miniature/blurred sigs rejected (use SSC Preset)</td></tr>
+                <tr><td><strong>RRB / Railway</strong></td><td>Live photo on portal (no upload)</td><td><strong>30–49 KB</strong></td><td>JPG/JPEG, min 140×60 px, ≥100 DPI, black ink on white paper, running hand (not capitals). Box 35×20 mm (NTPC/Group D/ALP) or 50×20 mm (Station Master CEN 08/2026) — use Railway RRB Preset</td></tr>
+                <tr><td><strong>Indian Army (Agniveer)</strong></td><td><strong>5–20 KB</strong> colour (older guides: 10–20 KB)</td><td><strong>5–10 KB</strong></td><td>Colour passport photo uploaded (no official pixel size — preset uses 276×354 px = 3.5×4.5 cm @200 DPI landing 10–20 KB, plus 20–50 KB option; sig 276×118 px = 3.5×1.5 cm). Check live portal (use Army Agniveer Preset)</td></tr>
+                <tr><td><strong>UPSC</strong></td><td>20–200 KB</td><td><strong>20–100 KB</strong></td><td>Sig 350–500 px wide (3 signatures stacked vertically)</td></tr>
+                <tr><td><strong>NEET / NTA</strong></td><td>10–200 KB</td><td><strong>10–100 KB</strong></td><td>No pixel limit stated</td></tr>
+                <tr><td><strong>India Post GDS</strong></td><td>30–100 KB</td><td><strong>20–50 KB</strong> safe*</td><td>Photo 320×400 (4:5) · sig 300×120 px (5:2)</td></tr>
+              </tbody>
+            </table>
+            <p class="hint">*India Post notice allows 20–100 KB, portal manual says 20–50 KB — 20–50 KB passes both. SSC and RRB capture photos live on their portals (RRB: pure white background, dark non-white clothes, head ≥50% of frame; SSC: frontal, plain background, no cap/spectacles — never photograph a printed photo); only legacy/OTR or exemption flows ask for SSC photo upload (20–50 KB, 3.5×4.5 cm). Army Agniveer limits vary by cycle/notice (some rally notices say photo 20–50 KB or sig 5–20 KB — 5–10 KB fits 5–10 and 5–20 KB); Air Force Agniveer Vayu uses its own slate-photo/thumb-impression rules. Always check the current notification and the live upload box. IBPS, SSC and Army signature bands are narrow (10–20 KB or 5–10 KB).</p>
+          </div>
+        </details>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
