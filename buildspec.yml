@@ -29,3 +29,10 @@ phases:
     commands:
       - docker push "$REPOSITORY_URI:$IMAGE_TAG"
       - docker push "$REPOSITORY_URI:latest"
+      - printf '%s\n' "$REPOSITORY_URI:$IMAGE_TAG" > image-uri.txt
+
+artifacts:
+  files:
+    - appspec.yml
+    - image-uri.txt
+    - scripts/*
