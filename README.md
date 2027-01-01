@@ -130,6 +130,30 @@ Upload the `dist/` folder to any static host:
 - **GitHub Pages**: publish `dist/` (for example with GitHub Actions uploading `dist` as a Pages artifact), or copy `dist/` into a `gh-pages` branch.
 - **Any web server**: serve `dist/` as static files over HTTPS (needed for camera/file features on phones).
 
+### Run with Docker
+
+Build the image and start a container:
+
+```bash
+docker build -t image-resizer .
+docker run --rm -p 8080:80 image-resizer
+```
+
+Open <http://localhost:8080>. The first Dockerfile stage builds the Vite app with Node.js; the final stage copies the production `dist/` files into Nginx to serve them. Port `8080` on your machine is mapped to port `80` in the container.
+
+### Build and push with AWS CodeBuild
+
+[`buildspec.yml`](./buildspec.yml) describes a CodeBuild job that installs dependencies, runs the tests, builds the Docker image, and pushes it to the `image-resizer` ECR repository in `ap-south-1`. The Dockerfile performs the Vite production build inside its builder stage. Each image is tagged with the source commit ID and also with the mutable `latest` tag.
+
+Before running this buildspec from CodeBuild:
+
+- Create the ECR repository named `image-resizer` in `ap-south-1`.
+- Use a CodeBuild Linux standard image with Node.js 22 available and enable **Privileged** mode so Docker can build images.
+- Give the CodeBuild service role permission to write build logs and push images to that ECR repository. `ecr:GetAuthorizationToken` must allow `Resource: "*"`, while the image upload actions can be scoped to the repository.
+- Configure CodePipeline to use the intended CodeCommit repository and branch as its source, then use this buildspec for the CodeBuild action.
+
+If tests, the Docker build (including the Vite production build), or ECR push fails, the CodeBuild action fails instead of publishing an image.
+
 ## How it works (Presets tab)
 
 1. **Step 1**: filter by category if helpful, then click a preset tile (optionally set Crop shape / orientation or tick only Photo / only Signature). The selected preset box summarises the exact rules.
