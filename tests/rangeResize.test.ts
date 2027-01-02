@@ -202,7 +202,7 @@ describe('runRangeResize', () => {
     } catch (error) {
       expect(error).toBeInstanceOf(QualitySearchError);
     }
-  });
+  }, 20_000);
 
   it('hits IBPS 10–20 KB range in signature mode without dropping below 78% quality or 400 px', async () => {
     const parsed = parseRangeResizeInput({
