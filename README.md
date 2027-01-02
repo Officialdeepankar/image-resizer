@@ -130,6 +130,41 @@ Upload the `dist/` folder to any static host:
 - **GitHub Pages**: publish `dist/` (for example with GitHub Actions uploading `dist` as a Pages artifact), or copy `dist/` into a `gh-pages` branch.
 - **Any web server**: serve `dist/` as static files over HTTPS (needed for camera/file features on phones).
 
+### Run with Docker
+
+Build the image and start a container:
+
+```bash
+docker build -t image-resizer .
+docker run --rm -p 8080:80 image-resizer
+```
+
+Open <http://localhost:8080>. The first Dockerfile stage builds the Vite app with Node.js; the final stage copies the production `dist/` files into Nginx to serve them. Port `8080` on your machine is mapped to port `80` in the container.
+
+### Build and push with AWS CodeBuild
+
+[`buildspec.yml`](./buildspec.yml) describes a CodeBuild job that installs dependencies, runs the tests, builds the Docker image, and pushes it to the `image-resizer` ECR repository in `ap-south-1`. The Dockerfile performs the Vite production build inside its builder stage. Each image is tagged with the source commit ID and also with the mutable `latest` tag. CodeBuild puts the exact commit-tagged image URI, [`appspec.yml`](./appspec.yml), and deployment scripts in its output artifact for CodeDeploy.
+
+Before running this buildspec from CodeBuild:
+
+- Create the ECR repository named `image-resizer` in `ap-south-1`.
+- Use a CodeBuild Linux standard image with Node.js 22 available and enable **Privileged** mode so Docker can build images.
+- Give the CodeBuild service role permission to write build logs and push images to that ECR repository. `ecr:GetAuthorizationToken` must allow `Resource: "*"`, while the image upload actions can be scoped to the repository.
+- Configure CodePipeline to use the intended CodeCommit repository and branch as its source, then use this buildspec for the CodeBuild action.
+
+If tests, the Docker build (including the Vite production build), or ECR push fails, the CodeBuild action fails instead of publishing an image.
+
+### Deploy to EC2 with CodeDeploy
+
+[`appspec.yml`](./appspec.yml) and `scripts/` define a Linux EC2 deployment. CodeDeploy stops the old container, reads the exact image URI produced by CodeBuild, pulls that image from ECR, starts it with host port `8080` mapped to container port `80`, and checks that the app responds.
+
+For this deployment:
+
+- Configure the CodeDeploy deployment group to target the Ubuntu EC2 instance. Install and run the CodeDeploy agent, Docker, AWS CLI, and `curl` on the instance.
+- Attach an EC2 instance profile that allows ECR login and image pulls from the `image-resizer` repository in `ap-south-1`.
+- Configure the CodeDeploy action to use the **CodeBuild output artifact**, which contains `appspec.yml`, `image-uri.txt`, and `scripts/`.
+- Allow inbound TCP port `8080` in the instance security group only from the client addresses that need to access the app.
+
 ## How it works (Presets tab)
 
 1. **Step 1**: filter by category if helpful, then click a preset tile (optionally set Crop shape / orientation or tick only Photo / only Signature). The selected preset box summarises the exact rules.
